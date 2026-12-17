@@ -6,6 +6,8 @@ Checks that a repository's docs and code still agree with each other.
 ![version on PyPI](https://img.shields.io/pypi/v/spiritlevel) ![PyPI package format](https://img.shields.io/pypi/format/spiritlevel) ![dependency status](https://img.shields.io/librariesio/github/Technologicat/spiritlevel)  
 ![license: BSD 2-Clause](https://img.shields.io/pypi/l/spiritlevel) ![open issues](https://img.shields.io/github/issues/Technologicat/spiritlevel) [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](http://makeapullrequest.com/)
 
+For my stance on AI contributions, see the [collaboration guidelines](https://github.com/Technologicat/substrate-independent/blob/main/collaboration.md).
+
 Docs rot in ways that pass every import, lint and test: a link to a file that has since moved, a table of contents that no longer matches the headings, a usage line naming a module that was renamed. Nothing complains until a reader follows one. `spiritlevel` checks for these, offline and deterministically, so it can run in CI as a blocking step without ever failing for reasons unrelated to the commit.
 
 Each check is a subcommand. So far there is one:
