@@ -3,7 +3,7 @@
 Checks that a repository's docs and code still agree with each other.
 
 ![100% Python](https://img.shields.io/github/languages/top/Technologicat/spiritlevel) ![supported language versions](https://img.shields.io/pypi/pyversions/spiritlevel) ![supported implementations](https://img.shields.io/pypi/implementation/spiritlevel) ![CI status](https://img.shields.io/github/actions/workflow/status/Technologicat/spiritlevel/ci.yml?branch=main) [![codecov](https://codecov.io/gh/Technologicat/spiritlevel/branch/main/graph/badge.svg)](https://codecov.io/gh/Technologicat/spiritlevel)  
-![version on PyPI](https://img.shields.io/pypi/v/spiritlevel) ![PyPI package format](https://img.shields.io/pypi/format/spiritlevel) ![dependency status](https://img.shields.io/librariesio/github/Technologicat/spiritlevel)  
+![version on PyPI](https://img.shields.io/pypi/v/spiritlevel) ![PyPI package format](https://img.shields.io/pypi/format/spiritlevel)  
 ![license: BSD 2-Clause](https://img.shields.io/pypi/l/spiritlevel) ![open issues](https://img.shields.io/github/issues/Technologicat/spiritlevel) [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](http://makeapullrequest.com/)
 
 For my stance on AI contributions, see the [collaboration guidelines](https://github.com/Technologicat/substrate-independent/blob/main/collaboration.md).
