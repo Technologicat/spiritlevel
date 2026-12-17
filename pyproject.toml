@@ -1,6 +1,6 @@
 [project]
 name = "spiritlevel"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Checks that a repository's docs and code still agree with each other."
 authors = [{ name = "Juha Jeronen", email = "juha.jeronen@jamk.fi" }]
 readme = "README.md"
