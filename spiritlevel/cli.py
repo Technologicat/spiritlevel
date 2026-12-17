@@ -34,9 +34,12 @@ def _run_links(args):
     maybe_paths = None
     if args.paths:
         maybe_paths = [pathlib.Path(p).resolve().relative_to(root) for p in args.paths]
-    results, n_checked = links.check_repo(root, paths=maybe_paths,
-                                          complete_toc=settings.get("complete-toc", ()),
-                                          exclude=settings.get("exclude", ()))
+    try:
+        results, n_checked = links.check_repo(root, paths=maybe_paths,
+                                              complete_toc=settings.get("complete-toc", ()),
+                                              exclude=settings.get("exclude", ()))
+    except ValueError as err:
+        sys.exit(f"spiritlevel: {err}")
     for rel, problems in results.items():
         print(f"{rel}: {len(problems)} problem{'s' if len(problems) != 1 else ''}:", file=sys.stderr)
         for problem in problems:

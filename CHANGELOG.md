@@ -8,7 +8,9 @@ This project adheres to [semantic versioning](https://semver.org/). Dates are IS
 
 ## 0.1.1 (in progress)
 
-*No user-visible changes yet.*
+### Fixed
+
+- **`spiritlevel links --root` on a directory outside git now says so**, rather than failing with a traceback from `git ls-files`. `check_repo` raises `ValueError` there; with the documents named, no git is needed.
 
 ---
 

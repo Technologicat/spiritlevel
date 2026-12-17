@@ -49,3 +49,14 @@ def test_the_command_takes_paths_relative_to_the_current_directory(repo, monkeyp
 def test_the_command_accepts_a_pathlib_root(repo):
     """Any function taking a path accepts both `str` and `pathlib.Path`."""
     assert check_repo(str(repo))[0] == check_repo(repo)[0]
+
+
+def test_a_root_outside_git_is_an_error_rather_than_a_traceback(tmp_path):
+    """An unpacked sdist has no git, and so no list of tracked documents."""
+    (tmp_path / "README.md").write_text("# Hello\n")
+    with pytest.raises(ValueError, match="not in a git work tree"):
+        check_repo(tmp_path)
+    with pytest.raises(SystemExit) as exit_info:
+        main(["links", "--root", str(tmp_path)])
+    assert "not in a git work tree" in str(exit_info.value.code)
+    assert check_repo(tmp_path, paths=["README.md"]) == ({}, 1), "named documents need no git"

@@ -225,10 +225,16 @@ def check_file(path, *, root, require_complete_toc=False):
 
 
 def tracked_markdown(root):
-    """Every `.md` file git tracks under `root`, as paths relative to it. Ignored scratch is out of scope."""
-    listing = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "*.md"],
-                             capture_output=True, text=True, check=True).stdout
-    return [pathlib.PurePosixPath(name) for name in listing.split("\0") if name]
+    """Every `.md` file git tracks under `root`, as paths relative to it. Ignored scratch is out of scope.
+
+    Raises `ValueError` if `root` is not in a git work tree, such as an unpacked sdist.
+    """
+    result = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "*.md"],
+                            capture_output=True, text=True)
+    if result.returncode != 0:
+        raise ValueError(f"{root} is not in a git work tree, so there is no list of tracked documents; "
+                         f"name the documents to check instead")
+    return [pathlib.PurePosixPath(name) for name in result.stdout.split("\0") if name]
 
 
 def check_repo(root, *, paths=None, complete_toc=(), exclude=()):
@@ -238,6 +244,8 @@ def check_repo(root, *, paths=None, complete_toc=(), exclude=()):
     patterns, matched against each document's path relative to `root`, for documents not to check at all.
 
     Returns `{relative_path: [problem, ...]}` for the documents with problems, and the number checked.
+
+    Without `paths`, `root` must be in a git work tree; otherwise `ValueError`.
     """
     root = pathlib.Path(root)
     if paths is None:
