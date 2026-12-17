@@ -235,3 +235,26 @@ def test_an_indented_continuation_inside_a_list_is_prose(tmp_path):
 def test_a_tilde_fence_is_a_fence():
     lines = ["# Real", "", "~~~", "[x](#nowhere)", "~~~", "", "But [y](#also-nowhere) is prose."]
     assert dangling_links(lines) == ["also-nowhere"]
+
+
+# --- Anchors match case-insensitively, as on GitHub -----------------------------------------------------
+
+def test_an_anchor_in_another_case_lands_on_its_heading():
+    """`[B](#B)` reaches `# B`, anchored `b`: GitHub resolves it, so it is not a fault."""
+    lines = ["- [A](#A)", "- [B](#B)", "", "# A", "", "# B", "", "See [B](#B)."]
+    assert dangling_links(lines) == []
+    assert toc_problems(lines) == []
+
+
+def test_an_anchor_in_another_case_still_needs_its_heading():
+    """The control for the case above: folding the case must not accept everything."""
+    lines = ["- [A](#A)", "- [X](#X)", "", "# A", "", "See [Y](#Y)."]
+    assert dangling_links(lines) == ["X", "Y"]  # the TOC entry is a link in the prose too
+    assert "TOC entry points at no heading: X" in toc_problems(lines)
+
+
+def test_a_cross_file_anchor_in_another_case_lands_on_its_heading(tmp_path):
+    _doc(tmp_path, "target.md", "# Configuration\n")
+    source = _doc(tmp_path, "source.md", "See [there](target.md#Configuration) and [not](target.md#Nowhere).\n")
+    assert cross_file_problems(source, source.read_text().splitlines(), root=tmp_path) == [
+        "link points at no heading in target.md: #Nowhere"]

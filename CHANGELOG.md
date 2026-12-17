@@ -10,6 +10,7 @@ This project adheres to [semantic versioning](https://semver.org/). Dates are IS
 
 ### Fixed
 
+- **An anchor link written in another case, `[B](#B)` for the heading `# B`, is no longer reported.** GitHub resolves it, the heading's anchor being `b`; it is matched case-insensitively now, as on GitHub.
 - **`spiritlevel links --root` on a directory outside git now says so**, rather than failing with a traceback from `git ls-files`. `check_repo` raises `ValueError` there; with the documents named, no git is needed.
 
 ---

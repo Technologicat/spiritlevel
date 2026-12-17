@@ -140,9 +140,12 @@ def prose_lines(lines):
 
 
 def dangling_links(lines):
-    """Anchor links in the prose that point at no heading of the same document."""
+    """Anchor links in the prose that point at no heading of the same document.
+
+    Matched case-insensitively, as GitHub does: `#A` lands on the heading `# A`, anchored `a`.
+    """
     headings = set(heading_anchors(lines))
-    return [a for line in prose_lines(lines) for a in ANCHOR_LINK.findall(line) if a not in headings]
+    return [a for line in prose_lines(lines) for a in ANCHOR_LINK.findall(line) if a.lower() not in headings]
 
 
 TOC_COMPLETENESS_PREFIX = "heading missing from TOC: "
@@ -155,13 +158,14 @@ def toc_problems(lines, *, require_complete=True):
     """
     headings = heading_anchors(lines)
     toc = toc_anchors(lines)
+    toc_folded = [a.lower() for a in toc]  # heading anchors are lowercase; GitHub matches a link's case-insensitively
     problems = []
     if not toc:
         problems.append("no table of contents found")
-    problems += [f"TOC entry points at no heading: {a}" for a in toc if a not in headings]
+    problems += [f"TOC entry points at no heading: {a}" for a in toc if a.lower() not in headings]
     if require_complete:
-        problems += [f"{TOC_COMPLETENESS_PREFIX}{a}" for a in headings if a not in toc]
-    if toc != [a for a in headings if a in toc]:
+        problems += [f"{TOC_COMPLETENESS_PREFIX}{a}" for a in headings if a not in toc_folded]
+    if toc_folded != [a for a in headings if a in toc_folded]:
         problems.append("TOC is not in document order")
     return problems
 
@@ -203,7 +207,7 @@ def cross_file_problems(path, lines, *, root):
         if maybe_anchor is None or not resolved.is_file() or resolved.suffix.lower() != ".md":
             continue
         headings = set(heading_anchors(resolved.read_text(encoding="utf-8").splitlines()))
-        if maybe_anchor not in headings:
+        if maybe_anchor.lower() not in headings:
             problems.append(f"link points at no heading in {target}: #{maybe_anchor}")
     return problems
 

@@ -46,7 +46,7 @@ Code is not prose: fenced blocks, indented code blocks and inline code spans are
 
 The exit status is 0 when everything resolves and 1 otherwise, so it can gate CI as it is.
 
-Anchors follow GitHub's rule, including the surprising case: punctuation is dropped *before* spaces become hyphens, so `## Install & run` is `#install--run`, with two hyphens.
+Anchors follow GitHub's rules. A link matches its heading regardless of case. And the surprising one: punctuation is dropped *before* spaces become hyphens, so `## Install & run` is `#install--run`, with two hyphens.
 
 ### Configuration
 
