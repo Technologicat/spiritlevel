@@ -80,6 +80,12 @@ pdm install
 pdm run pytest tests
 ```
 
+## Etymology
+
+A [spirit level](https://en.wikipedia.org/wiki/Spirit_level) is the carpenter's instrument that shows whether work is level, plumb and true. This one shows whether a repository's docs still agree with its code. Releases are named from the same workshop, starting with 0.1.0 *Plumb*.
+
+The first candidate was `trueup`, since to *true up* is to bring work back to square. To anyone who uses Unix, though, it reads as `/bin/true`, so the name went to the instrument instead.
+
 ## License
 
 [BSD 2-Clause](LICENSE.md).
