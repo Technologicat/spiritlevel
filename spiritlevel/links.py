@@ -245,7 +245,8 @@ def check_repo(root, *, paths=None, complete_toc=(), exclude=()):
 
     Returns `{relative_path: [problem, ...]}` for the documents with problems, and the number checked.
 
-    Without `paths`, `root` must be in a git work tree; otherwise `ValueError`.
+    **Without `paths`, `root` must be in a git work tree**, since the documents are the ones git tracks;
+    otherwise `ValueError`. Untracked files are never checked.
     """
     root = pathlib.Path(root)
     if paths is None:

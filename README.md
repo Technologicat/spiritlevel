@@ -29,6 +29,8 @@ spiritlevel links              # every tracked .md file
 spiritlevel links README.md    # just these
 ```
 
+**Finding the documents by itself needs git.** With no documents named, it checks every `.md` file git tracks, so untracked scratch is never checked. Outside a git work tree, an unpacked sdist for example, it stops with an error saying so; name the documents to check them there.
+
 It reports:
 
 - **An anchor link to a heading that does not exist**, `[see below](#some-section)`.
@@ -63,7 +65,7 @@ results, n_checked = check_repo("path/to/repo", complete_toc=["README.md"])
 assert not results, results       # {relative_path: [problem, ...]}
 ```
 
-which is how to run it from a project's test suite instead of as a separate CI step.
+which is how to run it from a project's test suite instead of as a separate CI step. Without `paths`, `check_repo` needs a git work tree too, and raises `ValueError` outside one; a test that may also run from an unpacked sdist should skip there.
 
 ## Development
 
