@@ -8,7 +8,6 @@ import subprocess
 import sys
 
 from . import links
-from .config import load_settings
 
 
 def _git_root(start):
@@ -29,16 +28,13 @@ def _resolve_root(maybe_root):
 
 def _run_links(args):
     root = _resolve_root(args.root)
-    settings = load_settings(root, "links")
     # Paths on the command line are relative to the current directory, like any other command's.
     maybe_paths = None
     if args.paths:
         maybe_paths = [pathlib.Path(p).resolve().relative_to(root) for p in args.paths]
     try:
-        results, n_checked = links.check_repo(root, paths=maybe_paths,
-                                              complete_toc=settings.get("complete-toc", ()),
-                                              exclude=settings.get("exclude", ()))
-    except ValueError as err:
+        results, n_checked = links.check_project(root, paths=maybe_paths)
+    except links.NotInGitWorkTree as err:
         sys.exit(f"spiritlevel: {err}")
     for rel, problems in results.items():
         print(f"{rel}: {len(problems)} problem{'s' if len(problems) != 1 else ''}:", file=sys.stderr)

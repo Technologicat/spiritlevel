@@ -5,7 +5,7 @@ import subprocess
 import pytest
 
 from spiritlevel.cli import main
-from spiritlevel.links import check_repo
+from spiritlevel.links import NotInGitWorkTree, check_project, check_repo
 
 
 @pytest.fixture
@@ -60,3 +60,21 @@ def test_a_root_outside_git_is_an_error_rather_than_a_traceback(tmp_path):
         main(["links", "--root", str(tmp_path)])
     assert "not in a git work tree" in str(exit_info.value.code)
     assert check_repo(tmp_path, paths=["README.md"]) == ({}, 1), "named documents need no git"
+
+
+def test_check_project_applies_the_settings_in_pyproject(repo):
+    """What a project's own test calls: the same answer as the command, settings included."""
+    results, n_checked = check_project(repo)
+    assert results == {"doc/guide.md": ["link points at a file that does not exist: notes.md"]}, (
+        "the fixture's broken link must show without settings, or this cannot test them")
+    (repo / "pyproject.toml").write_text('[tool.spiritlevel.links]\ncomplete-toc = ["README.md"]\nexclude = ["doc/*"]\n')
+    results, n_checked = check_project(repo)
+    assert (results, n_checked) == ({"README.md": ["heading missing from TOC: beta"]}, 1)
+
+
+def test_check_project_outside_git_raises_what_a_test_can_skip_on(tmp_path):
+    (tmp_path / "README.md").write_text("# Hello\n")
+    with pytest.raises(NotInGitWorkTree):
+        check_project(tmp_path)
+    assert issubclass(NotInGitWorkTree, ValueError)
+    assert check_project(tmp_path, paths=["README.md"]) == ({}, 1)

@@ -62,14 +62,25 @@ Both are optional. Paths are relative to the repository root.
 
 ### From Python
 
-```python
-from spiritlevel.links import check_repo
+The way to run it from a project's test suite, which is where a regression gets caught:
 
-results, n_checked = check_repo("path/to/repo", complete_toc=["README.md"])
-assert not results, results       # {relative_path: [problem, ...]}
+```python
+import pathlib
+
+import pytest
+from spiritlevel.links import NotInGitWorkTree, check_project
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+def test_docs_links_resolve():
+    try:
+        results, n_checked = check_project(ROOT)
+    except NotInGitWorkTree:
+        pytest.skip("the documents to check are the ones git tracks")
+    assert results == {}, results       # {relative_path: [problem, ...]}
 ```
 
-which is how to run it from a project's test suite instead of as a separate CI step. Without `paths`, `check_repo` needs a git work tree too, and raises `ValueError` outside one; a test that may also run from an unpacked sdist should skip there.
+`check_project` checks the project as `spiritlevel links` would, with the settings from its `pyproject.toml`. Outside a git work tree it raises `NotInGitWorkTree`, a `ValueError`; a test that may also run from an unpacked sdist should skip there, as above. `check_repo` is the same without reading `pyproject.toml`, taking `complete_toc` and `exclude` as arguments.
 
 ## Development
 

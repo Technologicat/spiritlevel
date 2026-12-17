@@ -6,12 +6,16 @@ This project adheres to [semantic versioning](https://semver.org/). Dates are IS
 
 ---
 
-## 0.1.1 (in progress)
+## 0.2.0 (in progress)
+
+### Added
+
+- **`spiritlevel.links.check_project`** checks a project as `spiritlevel links` would, settings from `pyproject.toml` and all, so a project's test suite can run the check in a few lines. Outside a git work tree it raises `NotInGitWorkTree`, which a test turns into a skip.
 
 ### Fixed
 
 - **An anchor link written in another case, `[B](#B)` for the heading `# B`, is no longer reported.** GitHub resolves it, the heading's anchor being `b`; it is matched case-insensitively now, as on GitHub.
-- **`spiritlevel links --root` on a directory outside git now says so**, rather than failing with a traceback from `git ls-files`. `check_repo` raises `ValueError` there; with the documents named, no git is needed.
+- **`spiritlevel links --root` on a directory outside git now says so**, rather than failing with a traceback from `git ls-files`. `check_repo` raises `NotInGitWorkTree` there, a `ValueError`; with the documents named, no git is needed.
 
 ---
 

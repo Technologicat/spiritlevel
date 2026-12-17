@@ -27,12 +27,15 @@ reasons unrelated to the commit is one people learn to ignore.
 __all__ = ["slugify", "heading_anchors", "toc_anchors", "prose_lines",
            "dangling_links", "toc_problems", "TOC_COMPLETENESS_PREFIX",
            "file_links", "cross_file_problems",
-           "check_file", "tracked_markdown", "check_repo"]
+           "check_file", "NotInGitWorkTree", "tracked_markdown", "check_repo",
+           "check_project"]
 
 import fnmatch
 import pathlib
 import re
 import subprocess
+
+from .config import load_settings
 
 # A list item that is nothing but a link to an anchor in this same document.
 TOC_ENTRY = re.compile(r"^\s*- \[.*\]\(#([^)]+)\)\s*$")
@@ -228,16 +231,20 @@ def check_file(path, *, root, require_complete_toc=False):
     return problems
 
 
+class NotInGitWorkTree(ValueError):
+    """There is no list of tracked documents, because the directory is not in a git work tree."""
+
+
 def tracked_markdown(root):
     """Every `.md` file git tracks under `root`, as paths relative to it. Ignored scratch is out of scope.
 
-    Raises `ValueError` if `root` is not in a git work tree, such as an unpacked sdist.
+    Raises `NotInGitWorkTree` if `root` is not in a git work tree, such as an unpacked sdist.
     """
     result = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "*.md"],
                             capture_output=True, text=True)
     if result.returncode != 0:
-        raise ValueError(f"{root} is not in a git work tree, so there is no list of tracked documents; "
-                         f"name the documents to check instead")
+        raise NotInGitWorkTree(f"{root} is not in a git work tree, so there is no list of tracked documents; "
+                               f"name the documents to check instead")
     return [pathlib.PurePosixPath(name) for name in result.stdout.split("\0") if name]
 
 
@@ -250,7 +257,7 @@ def check_repo(root, *, paths=None, complete_toc=(), exclude=()):
     Returns `{relative_path: [problem, ...]}` for the documents with problems, and the number checked.
 
     **Without `paths`, `root` must be in a git work tree**, since the documents are the ones git tracks;
-    otherwise `ValueError`. Untracked files are never checked.
+    otherwise `NotInGitWorkTree`. Untracked files are never checked.
     """
     root = pathlib.Path(root)
     if paths is None:
@@ -265,3 +272,25 @@ def check_repo(root, *, paths=None, complete_toc=(), exclude=()):
         if problems:
             results[str(rel)] = problems
     return results, len(relative)
+
+
+def check_project(root, *, paths=None):
+    """Check the project at `root` as `spiritlevel links` would, settings and all.
+
+    The settings come from `[tool.spiritlevel.links]` in `root`'s `pyproject.toml` (`complete-toc`,
+    `exclude`); the documents are the ones git tracks, or `paths` (relative to `root`).
+
+    Returns `{relative_path: [problem, ...]}` for the documents with problems, and the number checked.
+    Raises `NotInGitWorkTree` without `paths` outside a git work tree, which a project's test turns into
+    a skip, as in::
+
+        try:
+            results, n_checked = check_project(ROOT)
+        except NotInGitWorkTree:
+            pytest.skip("the documents to check are the ones git tracks")
+        assert results == {}, results
+    """
+    settings = load_settings(root, "links")
+    return check_repo(root, paths=paths,
+                      complete_toc=settings.get("complete-toc", ()),
+                      exclude=settings.get("exclude", ()))
