@@ -6,6 +6,12 @@ This project adheres to [semantic versioning](https://semver.org/). Dates are IS
 
 ---
 
+## 0.2.1 (in progress)
+
+*No user-visible changes yet.*
+
+---
+
 ## 0.2.0 — Try square — 2026-12-17
 
 ### Added

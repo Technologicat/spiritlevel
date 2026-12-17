@@ -19,6 +19,14 @@ script in Raven's `scripts/`: the `TODO_DEFERRED.md` structure check, the `__all
 that can fail for reasons unrelated to the commit gets ignored. That is why external links are not
 checked, and why a link resolving outside the repository is a fault even where it resolves.
 
+## Naming
+
+The name is the carpenter's instrument that shows whether work is level, plumb and true; the README's
+*Etymology* section has the rest. Release titles come from the same workshop (square, plumb, true, scribe
+line, mortise and tenon) and pun on what the release did: 0.1.0 *Plumb*, 0.2.0 *Try square*, the release
+that added the function a project's test calls in a `try`. Headings follow chandra's shape,
+`## 0.2.0 — Try square — 2026-12-17`.
+
 ## Build and development
 
 PDM with `pdm-backend`, Python 3.10+. It is a library with a CLI, so it **commits `pdm.lock`**.
