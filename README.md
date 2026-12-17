@@ -1,0 +1,75 @@
+# spiritlevel
+
+Checks that a repository's docs and code still agree with each other.
+
+Docs rot in ways that pass every import, lint and test: a link to a file that has since moved, a table of contents that no longer matches the headings, a usage line naming a module that was renamed. Nothing complains until a reader follows one. `spiritlevel` checks for these, offline and deterministically, so it can run in CI as a blocking step without ever failing for reasons unrelated to the commit.
+
+Each check is a subcommand. So far there is one:
+
+- `spiritlevel links` — Markdown links and tables of contents resolve.
+
+## Install
+
+```bash
+pip install spiritlevel
+```
+
+or, in a PDM project, add `spiritlevel` to the dev dependency group. It needs Python 3.10 or later, and on 3.10 also `tomli`, which it installs.
+
+## `spiritlevel links`
+
+Run it anywhere inside a git repository:
+
+```bash
+spiritlevel links              # every tracked .md file
+spiritlevel links README.md    # just these
+```
+
+It reports:
+
+- **An anchor link to a heading that does not exist**, `[see below](#some-section)`.
+- **A table of contents that disagrees with the headings**: an entry pointing at no heading, entries out of order, and, for the documents you name in `complete-toc`, a heading missing from the list.
+- **A link to a file that does not exist**, `[config](config.py)`, resolved from the linking document. With an anchor into a Markdown file, `[x](guide.md#setup)`, that heading must exist too.
+- **A link that leaves the repository**, `[x](../other-project/notes.md)`. It works on a machine where the other project happens to be checked out alongside, and nowhere else; on GitHub it is broken.
+
+Code is not prose: fenced blocks, indented code blocks and inline code spans are skipped. External links (`https://...`) are not checked, since that needs the network.
+
+The exit status is 0 when everything resolves and 1 otherwise, so it can gate CI as it is.
+
+Anchors follow GitHub's rule, including the surprising case: punctuation is dropped *before* spaces become hyphens, so `## Install & run` is `#install--run`, with two hyphens.
+
+### Configuration
+
+In the project's `pyproject.toml`:
+
+```toml
+[tool.spiritlevel.links]
+complete-toc = ["README.md"]      # documents whose TOC must list every heading
+exclude = ["briefs/*"]            # glob patterns of documents not to check
+```
+
+Both are optional. Paths are relative to the repository root.
+
+### From Python
+
+```python
+from spiritlevel.links import check_repo
+
+results, n_checked = check_repo("path/to/repo", complete_toc=["README.md"])
+assert not results, results       # {relative_path: [problem, ...]}
+```
+
+which is how to run it from a project's test suite instead of as a separate CI step.
+
+## Development
+
+```bash
+git clone https://github.com/Technologicat/spiritlevel.git
+cd spiritlevel
+pdm install
+pdm run pytest tests
+```
+
+## License
+
+[BSD 2-Clause](LICENSE.md).

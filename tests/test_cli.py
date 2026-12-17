@@ -1,0 +1,51 @@
+"""The `spiritlevel` command end to end, on a throwaway git repository."""
+
+import subprocess
+
+import pytest
+
+from spiritlevel.cli import main
+from spiritlevel.links import check_repo
+
+
+@pytest.fixture
+def repo(tmp_path):
+    """A git repository with one good document, one broken one and one untracked broken one."""
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    (tmp_path / "README.md").write_text("- [Alpha](#alpha)\n\n# Alpha\n\n## Beta\n\nSee [the guide](doc/guide.md).\n")
+    (tmp_path / "doc").mkdir()
+    (tmp_path / "doc" / "guide.md").write_text("# Guide\n\nSee [the old notes](notes.md).\n")
+    (tmp_path / "scratch.md").write_text("[nothing](nowhere.md)\n")
+    subprocess.run(["git", "-C", str(tmp_path), "add", "README.md", "doc/guide.md"], check=True)
+    return tmp_path
+
+
+def test_check_repo_reports_the_broken_tracked_document_only(repo):
+    """Untracked scratch is out of scope; an incomplete TOC is not a fault unless asked for."""
+    results, n_checked = check_repo(repo)
+    assert n_checked == 2
+    assert results == {"doc/guide.md": ["link points at a file that does not exist: notes.md"]}
+
+
+def test_complete_toc_and_exclude_take_effect(repo):
+    results, _ = check_repo(repo, complete_toc=["README.md"], exclude=["doc/*"])
+    assert results == {"README.md": ["heading missing from TOC: beta"]}
+
+
+def test_the_command_reads_its_settings_from_pyproject(repo, monkeypatch, capsys):
+    monkeypatch.chdir(repo)
+    assert main(["links"]) == 1, "the fixture has a broken link, so this cannot test the settings"
+    (repo / "pyproject.toml").write_text('[tool.spiritlevel.links]\nexclude = ["doc/*"]\n')
+    assert main(["links"]) == 0
+    assert "OK: links and tables of contents agree across 1 document." in capsys.readouterr().out
+
+
+def test_the_command_takes_paths_relative_to_the_current_directory(repo, monkeypatch):
+    monkeypatch.chdir(repo / "doc")
+    assert main(["links", "guide.md"]) == 1
+    assert main(["links", "--root", str(repo), str(repo / "README.md")]) == 0
+
+
+def test_the_command_accepts_a_pathlib_root(repo):
+    """Any function taking a path accepts both `str` and `pathlib.Path`."""
+    assert check_repo(str(repo))[0] == check_repo(repo)[0]
