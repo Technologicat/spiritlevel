@@ -8,6 +8,8 @@ Checks that a repository's docs and code still agree with each other.
 
 For my stance on AI contributions, see the [collaboration guidelines](https://github.com/Technologicat/substrate-independent/blob/main/collaboration.md).
 
+We use [semantic versioning](https://semver.org/).
+
 Docs rot in ways that pass every import, lint and test: a link to a file that has since moved, a table of contents that no longer matches the headings, a usage line naming a module that was renamed. Nothing complains until a reader follows one. `spiritlevel` checks for these, offline and deterministically, so it can run in CI as a blocking step without ever failing for reasons unrelated to the commit.
 
 Each check is a subcommand. So far there is one:
