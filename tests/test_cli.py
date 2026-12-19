@@ -46,6 +46,27 @@ def test_the_command_takes_paths_relative_to_the_current_directory(repo, monkeyp
     assert main(["links", "--root", str(repo), str(repo / "README.md")]) == 0
 
 
+def test_the_command_checks_the_documents_own_repository(repo, tmp_path_factory, monkeypatch):
+    """Named documents are checked in the repository they are in, wherever the command is run from."""
+    elsewhere = tmp_path_factory.mktemp("elsewhere")
+    subprocess.run(["git", "init", "-q", str(elsewhere)], check=True)
+    monkeypatch.chdir(elsewhere)
+    assert main(["links", str(repo / "README.md")]) == 0
+    assert main(["links", str(repo / "doc" / "guide.md")]) == 1
+
+
+def test_documents_outside_the_repository_are_an_error_rather_than_a_traceback(repo, tmp_path_factory):
+    other = tmp_path_factory.mktemp("other")
+    subprocess.run(["git", "init", "-q", str(other)], check=True)
+    (other / "NOTES.md").write_text("# Notes\n")
+    with pytest.raises(SystemExit) as exit_info:
+        main(["links", str(repo / "README.md"), str(other / "NOTES.md")])
+    assert "not in the repository" in str(exit_info.value.code)
+    with pytest.raises(SystemExit) as exit_info:
+        main(["links", "--root", str(repo), str(other / "NOTES.md")])
+    assert "not in the repository" in str(exit_info.value.code)
+
+
 def test_the_command_accepts_a_pathlib_root(repo):
     """Any function taking a path accepts both `str` and `pathlib.Path`."""
     assert check_repo(str(repo))[0] == check_repo(repo)[0]

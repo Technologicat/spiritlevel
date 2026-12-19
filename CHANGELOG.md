@@ -8,7 +8,9 @@ This project adheres to [semantic versioning](https://semver.org/). Dates are IS
 
 ## 0.2.1 (in progress)
 
-*No user-visible changes yet.*
+### Fixed
+
+- **`spiritlevel links` given documents in another repository checks them there**, rather than failing with a traceback. The repository is the one the named documents are in; the current directory decides it only when no documents are named. Documents from two repositories, or outside `--root`, are refused with a message.
 
 ---
 

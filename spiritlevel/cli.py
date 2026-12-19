@@ -17,21 +17,27 @@ def _git_root(start):
     return pathlib.Path(result.stdout.strip()) if result.returncode == 0 else None
 
 
-def _resolve_root(maybe_root):
+def _resolve_root(maybe_root, paths):
+    """The repository to check: `maybe_root` if given; else the one the documents in `paths` are in; else the one
+    around the current directory."""
     if maybe_root is not None:
         return pathlib.Path(maybe_root).resolve()
-    root = _git_root(pathlib.Path.cwd())
+    start = paths[0].parent if paths else pathlib.Path.cwd()
+    root = _git_root(start)
     if root is None:
-        sys.exit("spiritlevel: not inside a git repository; pass --root")
+        sys.exit(f"spiritlevel: {start} is not inside a git repository; pass --root")
     return root
 
 
 def _run_links(args):
-    root = _resolve_root(args.root)
     # Paths on the command line are relative to the current directory, like any other command's.
+    paths = [pathlib.Path(p).resolve() for p in args.paths]
+    root = _resolve_root(args.root, paths)
     maybe_paths = None
-    if args.paths:
-        maybe_paths = [pathlib.Path(p).resolve().relative_to(root) for p in args.paths]
+    if paths:
+        if outside := [str(p) for p in paths if not p.is_relative_to(root)]:
+            sys.exit(f"spiritlevel: not in the repository at {root}, so not checked: {', '.join(outside)}")
+        maybe_paths = [p.relative_to(root) for p in paths]
     try:
         results, n_checked = links.check_project(root, paths=maybe_paths)
     except links.NotInGitWorkTree as err:
