@@ -1,20 +1,20 @@
 # spiritlevel
 
-Checks that a repository's docs and code still agree with each other.
+Check that a repository's docs and code still agree with each other
 
 ![100% Python](https://img.shields.io/github/languages/top/Technologicat/spiritlevel) ![supported language versions](https://img.shields.io/pypi/pyversions/spiritlevel) ![supported implementations](https://img.shields.io/pypi/implementation/spiritlevel) ![CI status](https://img.shields.io/github/actions/workflow/status/Technologicat/spiritlevel/ci.yml?branch=main) [![codecov](https://codecov.io/gh/Technologicat/spiritlevel/branch/main/graph/badge.svg)](https://codecov.io/gh/Technologicat/spiritlevel)  
 ![version on PyPI](https://img.shields.io/pypi/v/spiritlevel) ![PyPI package format](https://img.shields.io/pypi/format/spiritlevel)  
 ![license: BSD 2-Clause](https://img.shields.io/pypi/l/spiritlevel) ![open issues](https://img.shields.io/github/issues/Technologicat/spiritlevel) [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](http://makeapullrequest.com/)
-
-For my stance on AI contributions, see the [collaboration guidelines](https://github.com/Technologicat/substrate-independent/blob/main/collaboration.md).
-
-We use [semantic versioning](https://semver.org/).
 
 Docs rot in ways that pass every import, lint and test: a link to a file that has since moved, a table of contents that no longer matches the headings, a usage line naming a module that was renamed. Nothing complains until a reader follows one. `spiritlevel` checks for these, offline and deterministically, so it can run in CI as a blocking step without ever failing for reasons unrelated to the commit.
 
 Each check is a subcommand. So far there is one:
 
 - `spiritlevel links` — Markdown links and tables of contents resolve.
+
+We use [semantic versioning](https://semver.org/).
+
+For my stance on AI contributions, see the [collaboration guidelines](https://github.com/Technologicat/substrate-independent/blob/main/collaboration.md).
 
 ## Install
 
