@@ -10,6 +10,7 @@ This project adheres to [semantic versioning](https://semver.org/). Dates are IS
 
 ### Fixed
 
+- Relative links with URL-encoded filenames, such as `User%20Guide.md`, resolve to the decoded file instead of being reported missing.
 - **`spiritlevel links` given documents in another repository checks them there**, rather than failing with a traceback. The repository is the one the named documents are in; the current directory decides it only when no documents are named. Documents from two repositories, or outside `--root`, are refused with a message.
 
 ---

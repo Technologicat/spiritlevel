@@ -4,6 +4,8 @@
 correct README cannot show that it would report an incorrect one.
 """
 
+import pytest
+
 from spiritlevel.links import (TOC_COMPLETENESS_PREFIX, cross_file_problems, dangling_links,
                                slugify, toc_problems)
 
@@ -187,6 +189,36 @@ def test_a_plain_link_to_a_file_that_exists_is_accepted(tmp_path):
     rooted = _doc(tmp_path, "sub/ROOTED.md", "See [there](sub/config.py).\n")
     assert cross_file_problems(rooted, rooted.read_text().splitlines(), root=tmp_path) == [
         "link points at a file that does not exist: sub/config.py"]
+
+
+@pytest.mark.parametrize("filename, target", [
+    ("User Guide.md", "User%20Guide.md"),
+    ("caf\u00e9.md", "caf%C3%A9.md"),
+    ("part#1.md", "part%231.md"),
+    ("part%20.md", "part%2520.md"),
+    ("part+1.md", "part+1.md"),
+])
+def test_url_encoded_file_paths_resolve_once_and_still_check_headings(tmp_path, filename, target):
+    """A Markdown URL names the decoded file; `%23` is part of its name, and `+` is literal."""
+    _doc(tmp_path, filename, "# Configuration\n")
+    source = _doc(tmp_path, "source.md", f"See [there]({target}#configuration).\n")
+    assert cross_file_problems(source, source.read_text().splitlines(), root=tmp_path) == []
+    source.write_text(f"See [there]({target}#missing).\n", encoding="utf-8")
+    assert cross_file_problems(source, source.read_text().splitlines(), root=tmp_path) == [
+        f"link points at no heading in {target}: #missing"]
+    (tmp_path / filename).unlink()
+    assert cross_file_problems(source, source.read_text().splitlines(), root=tmp_path) == [
+        f"link points at a file that does not exist: {target}#missing"]
+
+
+@pytest.mark.parametrize("target", ["bad%00.md", "bad%FF.md"])
+def test_invalid_encoded_paths_report_a_problem_without_replacing_characters(tmp_path, target):
+    _doc(tmp_path, "bad\ufffd.md", "# Configuration\n")
+    source = _doc(tmp_path, "source.md", "See [there](bad%EF%BF%BD.md#configuration).\n")
+    assert cross_file_problems(source, source.read_text().splitlines(), root=tmp_path) == []
+    source.write_text(f"See [there]({target}#configuration).\n", encoding="utf-8")
+    assert cross_file_problems(source, source.read_text().splitlines(), root=tmp_path) == [
+        f"link has an invalid URL-encoded path: {target}"]
 
 
 def test_a_link_to_a_directory_is_accepted(tmp_path):

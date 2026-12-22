@@ -34,6 +34,7 @@ import fnmatch
 import pathlib
 import re
 import subprocess
+from urllib.parse import unquote
 
 from .config import load_settings
 
@@ -199,7 +200,15 @@ def cross_file_problems(path, lines, *, root):
     root = pathlib.Path(root).resolve()
     problems = []
     for target, maybe_anchor in file_links(lines):
-        resolved = (path.parent / target).resolve()
+        # Decode the path after separating its fragment, so `%23` stays part of the filename.
+        try:
+            decoded = unquote(target, errors="strict")
+        except UnicodeDecodeError:
+            decoded = None
+        if decoded is None or "\0" in decoded:
+            problems.append(f"link has an invalid URL-encoded path: {target}")
+            continue
+        resolved = (path.parent / decoded).resolve()
         if not resolved.is_relative_to(root):
             problems.append(f"link points outside the repository: {target}")
             continue
