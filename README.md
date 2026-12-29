@@ -26,14 +26,18 @@ or, in a PDM project, add `spiritlevel` to the dev dependency group. It needs Py
 
 ## `spiritlevel links`
 
-Run it anywhere inside a git repository:
+Inside a Git work tree, omit file paths to check every tracked Markdown file. To check specific files, name them relative to your current directory:
 
 ```bash
 spiritlevel links              # every tracked .md file
 spiritlevel links README.md    # just these
 ```
 
-**Finding the documents by itself needs git.** With no documents named, it checks every `.md` file git tracks, so untracked scratch is never checked. Outside a git work tree, an unpacked sdist for example, it stops with an error saying so; name the documents to check them there.
+Outside a Git work tree, such as in an unpacked sdist, pass `--root` and name the files to check. From the directory containing `README.md`, run:
+
+```bash
+spiritlevel links --root . README.md
+```
 
 It reports:
 
