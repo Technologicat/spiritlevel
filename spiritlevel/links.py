@@ -37,9 +37,10 @@ import subprocess
 
 from .config import load_settings
 
+_ANCHOR_DESTINATION = r"""\(#([^)]+?)(?:[ \t]+(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\))[ \t]*)?\)"""
 # A list item that is nothing but a link to an anchor in this same document.
-TOC_ENTRY = re.compile(r"^\s*- \[.*\]\(#([^)]+)\)\s*$")
-ANCHOR_LINK = re.compile(r"\[[^\]]*\]\(#([^)]+)\)")
+TOC_ENTRY = re.compile(rf"^\s*- \[.*\]{_ANCHOR_DESTINATION}\s*$")
+ANCHOR_LINK = re.compile(rf"\[[^\]]*\]{_ANCHOR_DESTINATION}")
 # A link to another file, with or without a heading: `[text](../papers/README.md#what-it-repairs)`,
 # `[text](config.py)`. Group 2 is empty when there is no `#anchor`.
 FILE_LINK = re.compile(r"\[[^\]]*\]\(([^)#\s]+)(?:#([^)\s]+))?\)")
