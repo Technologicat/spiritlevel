@@ -5,7 +5,7 @@ correct README cannot show that it would report an incorrect one.
 """
 
 from spiritlevel.links import (TOC_COMPLETENESS_PREFIX, cross_file_problems, dangling_links,
-                               slugify, toc_problems)
+                               slugify, toc_anchors, toc_problems)
 
 # A document whose table of contents and headings agree, used as the baseline that every other case
 # perturbs. If this one ever reports a problem, the perturbed cases prove nothing.
@@ -41,6 +41,19 @@ def test_checker_notices_a_toc_out_of_order():
 
 def test_checker_notices_a_dangling_prose_link():
     assert dangling_links(GOOD + ["", "See [Delta](#delta) for more."]) == ["delta"]
+
+
+def test_anchor_titles_are_not_part_of_the_fragment():
+    for title in ['"Jump to setup"', "'Jump to setup'", "(Jump to setup)", r'"Jump (now) to \"setup\""']:
+        lines = [f"- [Setup](#setup {title})", "", "## Setup", "", "See [setup](#setup)."]
+        assert toc_anchors(lines) == ["setup"]
+        assert toc_problems(lines) == []
+        assert dangling_links(lines) == []
+        assert dangling_links(lines + [f"See [missing](#missing {title})."]) == ["missing"]
+
+
+def test_malformed_anchor_titles_are_still_reported():
+    assert dangling_links(['See [missing](#missing "unfinished).']) == ['missing "unfinished']
 
 
 def test_checker_ignores_shell_comments_in_fenced_blocks():

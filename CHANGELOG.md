@@ -11,6 +11,7 @@ This project adheres to [semantic versioning](https://semver.org/). Dates are IS
 ### Fixed
 
 - **`spiritlevel links` given documents in another repository checks them there**, rather than failing with a traceback. The repository is the one the named documents are in; the current directory decides it only when no documents are named. Documents from two repositories, or outside `--root`, are refused with a message.
+- **Same-document links with an inline title** check only their heading anchor, in prose and tables of contents.
 
 ---
 
